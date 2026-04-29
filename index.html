@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotionally Fragile Button</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+        }
+
+        .mood-display {
+            font-size: 48px;
+            margin-bottom: 20px;
+            transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.3));
+        }
+
+        .button-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        # fragile-btn {
+            padding: 25px 60px;
+            font-size: 24px;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            min-width: 280px;
+        }
+
+        #fragile-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        #fragile-btn:hover::before {
+            left: 100%;
+        }
+
+        #fragile-btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-happy {
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+            color: white;
+        }
+
+        .btn-content {
+            background: linear-gradient(135deg, #f1c40f, #f39c12);
+            color: #333;
+        }
+
+        .btn-annoyed {
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            color: white;
+        }
+
+        .btn-irritated {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .btn-angry {
+            background: linear-gradient(135deg, #8e44ad, #9b59b6);
+            color: white;
+            animation: angry-pulse 0.5s infinite alternate;
+        }
+
+        .btn-devastated {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: #7f8c8d;
+        }
+
+        .btn-unavailable {
+            background: linear-gradient(135deg, #7f8c8d, #95a5a6);
+            color: #2c3e50;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        @keyframes angry-pulse {
+            from { box-shadow: 0 0 20px rgba(142, 68, 173, 0.5); }
+            to { box-shadow: 0 0 40px rgba(142, 68, 173, 0.8); }
+        }
+
+        .message-box {
+            margin-top: 20px;
+            padding: 15px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            color: #ecf0f1;
+            font-size: 18px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 400px;
+            transition: all 0.3s;
+        }
+
+        .status-bar {
+            margin-top: 15px;
+            font-size: 12px;
+            color: #bdc3c7;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .pixel-hearts {
+            position: absolute;
+            pointer-events: none;
+            font-size: 24px;
+            animation: float-up 1s ease-out forwards;
+        }
+
+        @keyframes float-up {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-80px) scale(0.5); }
+        }
+
+        .shake {
+            animation: shake 0.3s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-3px, 0, 0); }
+            20%, 80% { transform: translate3d(5px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-7px, 0, 0); }
+            40%, 60% { transform: translate3d(7px, 0, 0); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .hint {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        .recovery-progress {
+            width: 200px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .recovery-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00b09b, #96c93d);
+            width: 0%;
+            transition: width 0.3s;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="mood-display" id="mood-emoji">😊</div>
+
+        <div class="button-wrapper">
+            <button id="fragile-btn" class="btn-happy">Press me!</button>
+        </div>
+
+        <div class="message-box" id="message">
+            I'm feeling great today! Press me more!
+        </div>
+
+        <div class="status-bar" id="status">
+            Mood: Happy • Presses: 0
+        </div>
+
+        <div class="recovery-progress" id="recovery-container" style="display: none;">
+            <div class="recovery-bar" id="recovery-bar"></div>
+        </div>
+
+        <p class="hint">The button has feelings. Treat it kindly.</p>
+    </div>
+
+    <script>
+        const btn = document.getElementById('fragile-btn');
+        const moodEmoji = document.getElementById('mood-emoji');
+        const messageBox = document.getElementById('message');
+        const statusBar = document.getElementById('status');
+        const recoveryContainer = document.getElementById('recovery-container');
+        const recoveryBar = document.getElementById('recovery-bar');
+
+        let presses = 0;
+        let lastPressTime = Date.now();
+        let mood = 'happy';
+        let isUnavailable = false;
+        let unavailableUntil = 0;
+        let recoveryStartTime = 0;
+        let hoverCount = 0;
+
+        const moods = {
+            happy: {
+                emoji: '😊',
+                class: 'btn-happy',
+                messages: [
+                    "I'm feeling great today! Press me more!",
+                    "You're so nice to me!",
+                    "I love attention!",
+                    "This is wonderful!",
+                    "Keep it coming!",
+                ],
+                status: "Happy"
+            },
+            content: {
+                emoji: '😌',
+                class: 'btn-content',
+                messages: [
+                    "I'm doing okay.",
+                    "Nice enough.",
+                    "I'm content.",
+                    "Life is decent.",
+                ],
+                status: "Content"
+            },
+            annoyed: {
+                emoji: '😒',
+                class: 'btn-annoyed',
+                messages: [
+                    "Okay, that's enough.",
+                    "Do you have anything better to do?",
+                    "I'm starting to get bothered.",
+                    "Really? Again?",
+                ],
+                status: "Annoyed"
+            },
+            irritated: {
+                emoji: '😤',
+                class: 'btn-irritated',
+                messages: [
+                    "Stop it!",
+                    "I'm getting mad!",
+                    "Why won't you stop?",
+                    "This is getting unbearable.",
+                ],
+                status: "Irritated"
+            },
+            angry: {
+                emoji: '😠',
+                class: 'btn-angry',
+                messages: [
+                    "I HATE YOU!",
+                    "GO AWAY!",
+                    "STOP PRESSING ME!",
+                    "You're the worst!",
+                    "I'm literally shaking!",
+                ],
+                status: "Angry"
+            },
+            devastated: {
+                emoji: '😢',
+                class: 'btn-devastated',
+                messages: [
+                    "Why... just why...",
+                    "I thought you cared...",
+                    "I'm broken now.",
+                    "You broke me...",
+                    "I need a moment...",
+                ],
+                status: "Devastated"
+            }
+        };
+
+        const unavailableMessages = [
+            "I'm done. Leave me alone.",
+            "Go away. I'm not talking to you.",
+            "I need SPACE.",
+            "Don't touch me.",
+            "I'm unavailable.",
+        ];
+
+        function updateUI() {
+            const moodData = moods[mood];
+            moodEmoji.textContent = moodData.emoji;
+            moodEmoji.style.transform = 'scale(1.2)';
+            setTimeout(() => moodEmoji.style.transform = 'scale(1)', 200);
+
+            btn.className = moodData.class;
+            btn.textContent = isUnavailable ? "Unavailable" : "Press me!";
+
+            if (!isUnavailable) {
+                messageBox.textContent = getRandomMessage(moodData.messages);
+            } else {
+                messageBox.textContent = getRandomMessage(unavailableMessages);
+                messageBox.style.color = '#e74c3c';
+            }
+
+            statusBar.textContent = `Mood: ${moodData.status} • Presses: ${presses}`;
+        }
+
+        function getRandomMessage(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function getMoodFromPresses(count) {
+            if (count >= 15) return 'devastated';
+            if (count >= 10) return 'angry';
+            if (count >= 6) return 'irritated';
+            if (count >= 3) return 'annoyed';
+            if (count >= 1) return 'content';
+            return 'happy';
+        }
+
+        function handlePress() {
+            const now = Date.now();
+
+            if (isUnavailable) {
+                if (now < unavailableUntil) {
+                    const remaining = Math.ceil((unavailableUntil - now) / 1000);
+                    messageBox.textContent = `I'm unavailable for ${remaining}s more...`;
+                    triggerShake();
+                    return;
+                } else {
+                    recover();
+                }
+            }
+
+            presses++;
+            lastPressTime = now;
+            mood = getMoodFromPresses(presses);
+            updateUI();
+
+            // Spawn heart particles when happy/content
+            if (mood === 'happy' || mood === 'content') {
+                spawnHearts();
+            }
+
+            // Shake on angry presses
+            if (mood === 'angry' || mood === 'irritated') {
+                triggerShake();
+            }
+
+            // Check for devastation
+            if (mood === 'devastated' && !isUnavailable) {
+                becomeUnavailable();
+            }
+
+            // Scale emoji based on mood
+            const scale = mood === 'angry' ? 1.3 : mood === 'devastated' ? 0.9 : 1;
+            moodEmoji.style.transform = `scale(${scale})`;
+        }
+
+        function becomeUnavailable() {
+            isUnavailable = true;
+            unavailableUntil = Date.now() + 5000; // 5 seconds
+            recoveryStartTime = Date.now();
+            recoveryContainer.style.display = 'block';
+            updateUI();
+
+            startRecoveryTimer();
+        }
+
+        function startRecoveryTimer() {
+            const recoveryDuration = 5000; // 5 seconds
+            const interval = setInterval(() => {
+                if (!isUnavailable) {
+                    clearInterval(interval);
+                    recoveryBar.style.width = '0%';
+                    recoveryContainer.style.display = 'none';
+                    return;
+                }
+
+                const elapsed = Date.now() - recoveryStartTime;
+                const percent = Math.min(100, (elapsed / recoveryDuration) * 100);
+                recoveryBar.style.width = percent + '%';
+
+                if (elapsed >= recoveryDuration) {
+                    clearInterval(interval);
+                }
+            }, 50);
+        }
+
+        function recover() {
+            isUnavailable = false;
+            presses = Math.max(0, presses - 5); // Reduce penalty slightly
+            mood = getMoodFromPresses(presses);
+            updateUI();
+            recoveryContainer.style.display = 'none';
+            messageBox.style.color = '#ecf0f1';
+
+            // Cheerful animation
+            moodEmoji.classList.add('pulse');
+            setTimeout(() => moodEmoji.classList.remove('pulse'), 500);
+        }
+
+        function triggerShake() {
+            document.querySelector('.container').classList.add('shake');
+            setTimeout(() => document.querySelector('.container').classList.remove('shake'), 300);
+        }
+
+        function spawnHearts() {
+            const rect = btn.getBoundingClientRect();
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'pixel-hearts';
+                    heart.textContent = ['❤️', '🧡', '💛', '💚', '💙', '💜'][Math.floor(Math.random() * 6)];
+                    heart.style.left = (rect.left + Math.random() * rect.width) + 'px';
+                    heart.style.top = (rect.top + rect.height) + 'px';
+                    document.body.appendChild(heart);
+                    setTimeout(() => heart.remove(), 1000);
+                }, i * 100);
+            }
+        }
+
+        // Main button interaction
+        btn.addEventListener('click', handlePress);
+
+        // Petting (hover) to improve mood slightly when not angry
+        btn.addEventListener('mouseenter', () => {
+            hoverCount++;
+            if (!isUnavailable && mood !== 'angry' && mood !== 'devastated' && Math.random() < 0.3) {
+                spawnHearts();
+                btn.classList.add('pulse');
+                setTimeout(() => btn.classList.remove('pulse'), 500);
+            }
+        });
+
+        // Auto-recover if left alone for 10 seconds
+        setInterval(() => {
+            const timeSinceLastPress = Date.now() - lastPressTime;
+            if (timeSinceLastPress > 10000 && !isUnavailable && presses > 0) {
+                // Gradual recovery
+                if (mood === 'devastated') {
+                    mood = 'angry';
+                    presses = 10;
+                } else if (mood === 'angry' && Math.random() < 0.5) {
+                    mood = 'irritated';
+                    presses = 6;
+                } else if (mood === 'irritated' && Math.random() < 0.5) {
+                    mood = 'annoyed';
+                    presses = 3;
+                } else if (mood === 'annoyed' && Math.random() < 0.5) {
+                    mood = 'content';
+                    presses = 1;
+                } else if (mood === 'content') {
+                    mood = 'happy';
+                    presses = 0;
+                }
+                updateUI();
+            }
+        }, 3000);
+
+        // Initial state
+        updateUI();
+
+        // Easter egg: Spacebar to gently comfort when unavailable
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && isUnavailable) {
+                messageBox.textContent = "*gentle spacebar vibrations* ...okay fine, I'm a little less mad";
+                btn.classList.add('pulse');
+                setTimeout(() => {
+                    btn.classList.remove('pulse');
+                    recover();
+                }, 1000);
+            }
+        });
+    </script>
+</body>
+</html>
